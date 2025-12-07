@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - TuteX</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body style="background: var(--gray-50);">
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">TuteX</div>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                {% if is_admin_view %}
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-sm">Back to Admin</a>
+                {% else %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm">Dashboard</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm">Logout</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="profile-view-container">
+        <!-- Profile Banner -->
+        <div class="profile-banner">
+            <div class="profile-header-content">
+                <div class="profile-avatar">
+                    {{ profile.fullName[0].upper() if profile.fullName else 'U' }}
+                </div>
+                <div class="profile-header-info">
+                    <h1>{{ profile.fullName }}</h1>
+                    {% if user_type == 'tutor' and profile.headline %}
+                    <p style="font-size: 1.25rem; opacity: 0.9; margin-bottom: 0.5rem;">{{ profile.headline }}</p>
+                    {% endif %}
+                    <div class="profile-header-meta">
+                        <div class="meta-item">
+                            <span>📚</span>
+                            <span>{{ profile.qualification }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span>📍</span>
+                            <span>{{ profile.city }}, {{ profile.state }}</span>
+                        </div>
+                        {% if user_type == 'tutor' and profile.experience %}
+                        <div class="meta-item">
+                            <span>⏱️</span>
+                            <span>{{ profile.experience }} years experience</span>
+                        </div>
+                        {% endif %}
+                        <div class="meta-item">
+                            <span
+                                class="badge {% if profile.profile_status == 'active' %}badge-success{% elif profile.profile_status == 'under_revision' %}badge-warning{% else %}badge-error{% endif %}">
+                                {{ profile.profile_status|replace('_', ' ')|title }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-content">
+            <!-- Main Content -->
+            <div class="profile-main">
+                <!-- About Section -->
+                {% if profile.bio %}
+                <div class="profile-section">
+                    <div class="section-header">
+                        <span class="section-icon">✍️</span>
+                        <h2>About</h2>
+                    </div>
+                    <p class="bio-text">{{ profile.bio }}</p>
+                </div>
+                {% endif %}
+
+                <!-- Subjects Section -->
+                {% if profile.subjects %}
+                <div class="profile-section">
+                    <div class="section-header">
+                        <span class="section-icon">📚</span>
+                        <h2>Subjects</h2>
+                    </div>
+                    <div class="subject-tags">
+                        {% for subject in profile.subjects %}
+                        <span class="subject-tag">{{ subject }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Expertise (for tutors) -->
+                {% if user_type == 'tutor' and profile.expertise %}
+                <div class="profile-section">
+                    <div class="section-header">
+                        <span class="section-icon">🎯</span>
+                        <h2>Expertise</h2>
+                    </div>
+                    <div class="subject-tags">
+                        {% for exp in profile.expertise %}
+                        <span class="subject-tag">{{ exp }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Education & Experience -->
+                <div class="profile-section">
+                    <div class="section-header">
+                        <span class="section-icon">🎓</span>
+                        <h2>Education & Experience</h2>
+                    </div>
+                    <div class="info-grid">
+                        <div class="info-row">
+                            <span class="info-label">Qualification</span>
+                            <span class="info-value">
+                                {% if profile.qualification == 'other' and profile.otherQualification %}
+                                {{ profile.otherQualification }}
+                                {% else %}
+                                {{ profile.qualification }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Institution</span>
+                            <span class="info-value">{{ profile.institution }}</span>
+                        </div>
+                        {% if user_type == 'student' and profile.grade %}
+                        <div class="info-row">
+                            <span class="info-label">Current Grade</span>
+                            <span class="info-value">{{ profile.grade }}</span>
+                        </div>
+                        {% endif %}
+                        {% if user_type == 'tutor' and profile.yearsOfExperience %}
+                        <div class="info-row">
+                            <span class="info-label">Years of Experience</span>
+                            <span class="info-value">{{ profile.yearsOfExperience }} years</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Preferences -->
+                <div class="profile-section">
+                    <div class="section-header">
+                        <span class="section-icon">⚙️</span>
+                        <h2>Preferences</h2>
+                    </div>
+                    <div class="info-grid">
+                        <div class="info-row">
+                            <span class="info-label">Preferred Mode</span>
+                            <span class="info-value">{{ profile.preferredMode }}</span>
+                        </div>
+                        {% if user_type == 'student' and profile.learningStyle %}
+                        <div class="info-row">
+                            <span class="info-label">Learning Style</span>
+                            <span class="info-value">{{ profile.learningStyle }}</span>
+                        </div>
+                        {% endif %}
+                        {% if user_type == 'tutor' and profile.languages %}
+                        <div class="info-row">
+                            <span class="info-label">Languages</span>
+                            <span class="info-value">{{ profile.languages }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Admin View: Verification Documents -->
+                {% if is_admin_view %}
+                <div class="profile-section">
+                    <div class="section-header">
+                        <span class="section-icon">📄</span>
+                        <h2>Verification Documents</h2>
+                    </div>
+                    <div class="info-grid">
+                        {% if profile.studentIdUrl %}
+                        <div class="info-row">
+                            <span class="info-label">Student ID Card</span>
+                            <span class="info-value">
+                                <a href="{{ profile.studentIdUrl }}" target="_blank" class="btn btn-primary btn-sm">View
+                                    Document</a>
+                            </span>
+                        </div>
+                        {% endif %}
+                        {% if profile.educationDocUrl %}
+                        <div class="info-row">
+                            <span class="info-label">Education Certificate</span>
+                            <span class="info-value">
+                                <a href="{{ profile.educationDocUrl }}" target="_blank"
+                                    class="btn btn-primary btn-sm">View Document</a>
+                            </span>
+                        </div>
+                        {% endif %}
+                        {% if not profile.studentIdUrl and not profile.educationDocUrl %}
+                        <p style="color: var(--gray-600);">No documents uploaded yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar -->
+            <div class="profile-sidebar">
+                <!-- Contact Info -->
+                <div class="profile-section">
+                    <div class="section-header">
+                        <span class="section-icon">📞</span>
+                        <h2>Contact</h2>
+                    </div>
+                    <div class="info-grid">
+                        <div class="info-row">
+                            <span class="info-label">Phone</span>
+                            <span class="info-value">{{ profile.phone }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Email</span>
+                            <span class="info-value" style="word-break: break-word;">{{ profile.email }}</span>
+                        </div>
+                        {% if user_type == 'tutor' and profile.portfolio %}
+                        <div class="info-row">
+                            <span class="info-label">Portfolio</span>
+                            <span class="info-value">
+                                <a href="{{ profile.portfolio }}" target="_blank"
+                                    style="color: var(--primary-600);">View
+                                    →</a>
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Stats (if tutor) -->
+                {% if user_type == 'tutor' %}
+                <div class="profile-section">
+                    <div class="section-header">
+                        <span class="section-icon">📊</span>
+                        <h2>Stats</h2>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <span class="stat-value">0</span>
+                            <span class="stat-label">Sessions</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-value">₹{{ profile.hourlyRate }}</span>
+                            <span class="stat-label">Per Hour</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-value">0</span>
+                            <span class="stat-label">Students</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-value">5.0</span>
+                            <span class="stat-label">Rating</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Action Buttons -->
+                <div class="profile-section">
+                    {% if not is_admin_view %}
+                    <a href="{{ url_for('edit_profile') }}" class="btn btn-primary"
+                        style="width: 100%; margin-bottom: 0.5rem;">
+                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M13.5858 3.58579C14.3668 2.80474 15.6332 2.80474 16.4142 3.58579C17.1953 4.36683 17.1953 5.63316 16.4142 6.41421L8.82843 14H6V11.1716L13.5858 3.58579Z"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        Edit Profile
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" style="width: 100%;">
+                        Back to Dashboard
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary" style="width: 100%;">
+                        Back to Admin Dashboard
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - TuteX</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .dashboard-wrapper {
+            min-height: 100vh;
+            background: var(--gray-50);
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-500), var(--secondary-600));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-500), var(--secondary-600));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .dashboard-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .welcome-section {
+            margin-bottom: 2rem;
+        }
+
+        .welcome-section h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-subtitle {
+            color: var(--gray-600);
+            font-size: 1.125rem;
+        }
+
+        .profile-status-banner {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--primary-500);
+        }
+
+        .status-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .status-info h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-message {
+            color: var(--gray-600);
+            margin-bottom: 0.75rem;
+        }
+
+        .status-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary-100), var(--secondary-100));
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .quick-actions {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .quick-actions h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .action-card {
+            padding: 1.5rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: var(--gray-800);
+        }
+
+        .action-card:hover {
+            border-color: var(--primary-500);
+            background: var(--primary-50);
+            transform: translateY(-2px);
+        }
+
+        .action-icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .action-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-description {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="navbar-brand">TuteX</div>
+            <div class="navbar-actions">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        {{ user_name[0].upper() if user_name else 'U' }}
+                    </div>
+                    <span style="font-weight: 500;">{{ user_name }}</span>
+                </div>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm">Logout</a>
+            </div>
+        </nav>
+
+        <div class="dashboard-content">
+            <!-- Welcome Section -->
+            <div class="welcome-section">
+                <h1>Welcome back, {{ user_name.split()[0] if user_name else 'User' }}! 👋</h1>
+                <p class="welcome-subtitle">
+                    {% if user_type == 'student' %}
+                    Ready to continue your learning journey?
+                    {% else %}
+                    Ready to inspire students today?
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Profile Status Banner -->
+            {% if not profile_completed %}
+            <div class="profile-status-banner" style="border-left-color: var(--warning);">
+                <div class="status-content">
+                    <div class="status-info">
+                        <h3>Complete Your Profile 📝</h3>
+                        <p class="status-message">
+                            Please complete your profile to start connecting with {% if user_type == 'student'
+                            %}tutors{% else %}students{% endif %}.
+                        </p>
+                        <div class="status-actions">
+                            <a href="{{ url_for('complete_profile') }}" class="btn btn-primary">Complete Profile</a>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="badge badge-warning">Incomplete</span>
+                    </div>
+                </div>
+            </div>
+            {% elif profile_status == 'under_revision' %}
+            <div class="profile-status-banner" style="border-left-color: var(--warning);">
+                <div class="status-content">
+                    <div class="status-info">
+                        <h3>Profile Under Review ⏳</h3>
+                        <p class="status-message">
+                            Your profile is currently being reviewed by our team. You'll be notified once it's approved!
+                        </p>
+                        <div class="status-actions">
+                            <a href="{{ url_for('view_profile') }}" class="btn btn-secondary">View Profile</a>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="badge badge-warning">Under Review</span>
+                    </div>
+                </div>
+            </div>
+            {% elif profile_status == 'active' %}
+            <div class="profile-status-banner" style="border-left-color: var(--success);">
+                <div class="status-content">
+                    <div class="status-info">
+                        <h3>Profile Active ✓</h3>
+                        <p class="status-message">
+                            {% if user_type == 'student' %}
+                            Your profile is active! You can now connect with tutors.
+                            {% else %}
+                            Your profile is live! Students can now find and connect with you.
+                            {% endif %}
+                        </p>
+                        <div class="status-actions">
+                            <a href="{{ url_for('view_profile') }}" class="btn btn-secondary">View Profile</a>
+                            <a href="{{ url_for('edit_profile') }}" class="btn btn-primary">Edit Profile</a>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="badge badge-success">Active</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📚</div>
+                    <h3>
+                        {% if user_type == 'student' %}Sessions Attended{% else %}Sessions Completed{% endif %}
+                    </h3>
+                    <div class="stat-value">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏱️</div>
+                    <h3>Total Hours</h3>
+                    <div class="stat-value">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        {% if user_type == 'student' %}🎯{% else %}👥{% endif %}
+                    </div>
+                    <h3>
+                        {% if user_type == 'student' %}Active Subjects{% else %}Active Students{% endif %}
+                    </h3>
+                    <div class="stat-value">0</div>
+                </div>
+            </div>
+
+            <!-- Incoming Requests Section -->
+            {% if incoming_requests %}
+            <div class="quick-actions" style="margin-bottom: 2rem; border-left: 4px solid #f59e0b;">
+                <h2>📥 Incoming Requests</h2>
+                <p style="color: var(--gray-600); margin-bottom: 1rem;">
+                    {% if user_type == 'student' %}
+                    Tutors who want to connect with you
+                    {% else %}
+                    Students who want to learn from you
+                    {% endif %}
+                </p>
+                <div class="action-grid" style="grid-template-columns: 1fr;">
+                    {% for request in incoming_requests %}
+                    <div class="stat-card"
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 1.5rem;">
+                        <div style="display: flex; gap: 1rem; align-items: center;">
+                            <div class="stat-icon"
+                                style="background: var(--warning-100, #fef3c7); color: #f59e0b; width: 50px; height: 50px; font-size: 1.5rem;">
+                                {% if user_type == 'student' %}👨‍🏫{% else %}👨‍🎓{% endif %}
+                            </div>
+                            <div>
+                                <h3 style="margin: 0; font-size: 1.125rem;">{{ request.other_name }}</h3>
+                                <p style="color: var(--gray-600); margin: 0.25rem 0 0 0;">
+                                    {% if user_type == 'student' %}
+                                    Subjects: {{ request.other_subjects|join(', ') if request.other_subjects else 'N/A'
+                                    }}
+                                    {% else %}
+                                    Grade: {{ request.other_grade or 'N/A' }}
+                                    {% endif %}
+                                </p>
+                                <span class="badge badge-warning" style="margin-top: 0.5rem; display: inline-block;">
+                                    Pending Your Response
+                                </span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button onclick="respondToRequest('{{ request.id }}', 'accept')"
+                                class="btn btn-success btn-sm">Accept</button>
+                            <button onclick="respondToRequest('{{ request.id }}', 'reject')"
+                                class="btn btn-secondary btn-sm">Reject</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Sent Requests Section -->
+            {% if sent_requests %}
+            <div class="quick-actions" style="margin-bottom: 2rem; border-left: 4px solid #3b82f6;">
+                <h2>📤 Sent Requests</h2>
+                <p style="color: var(--gray-600); margin-bottom: 1rem;">Waiting for response</p>
+                <div class="action-grid" style="grid-template-columns: 1fr;">
+                    {% for request in sent_requests %}
+                    <div class="stat-card"
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 1.5rem;">
+                        <div style="display: flex; gap: 1rem; align-items: center;">
+                            <div class="stat-icon"
+                                style="background: var(--primary-100); color: var(--primary-600); width: 50px; height: 50px; font-size: 1.5rem;">
+                                {% if user_type == 'student' %}👨‍🏫{% else %}👨‍🎓{% endif %}
+                            </div>
+                            <div>
+                                <h3 style="margin: 0; font-size: 1.125rem;">{{ request.other_name }}</h3>
+                                <p style="color: var(--gray-600); margin: 0.25rem 0 0 0;">
+                                    {% if user_type == 'student' %}
+                                    Subjects: {{ request.other_subjects|join(', ') if request.other_subjects else 'N/A'
+                                    }}
+                                    {% else %}
+                                    Grade: {{ request.other_grade or 'N/A' }}
+                                    {% endif %}
+                                </p>
+                                <span class="badge badge-info" style="margin-top: 0.5rem; display: inline-block;">
+                                    Awaiting Response
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Active Connections Section -->
+            {% if active_connections %}
+            <div class="quick-actions" style="margin-bottom: 2rem; border-left: 4px solid #10b981;">
+                <h2>🤝 Active Connections</h2>
+                <p style="color: var(--gray-600); margin-bottom: 1rem;">
+                    {% if user_type == 'student' %}Your tutors{% else %}Your students{% endif %}
+                </p>
+                <div class="action-grid" style="grid-template-columns: 1fr;">
+                    {% for connection in active_connections %}
+                    <div class="stat-card"
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 1.5rem;">
+                        <div style="display: flex; gap: 1rem; align-items: center;">
+                            <div class="stat-icon"
+                                style="background: var(--success-100, #d1fae5); color: #10b981; width: 50px; height: 50px; font-size: 1.5rem;">
+                                {% if user_type == 'student' %}👨‍🏫{% else %}👨‍🎓{% endif %}
+                            </div>
+                            <div>
+                                <h3 style="margin: 0; font-size: 1.125rem;">{{ connection.other_name }}</h3>
+                                <p style="color: var(--gray-600); margin: 0.25rem 0 0 0;">
+                                    {% if user_type == 'student' %}
+                                    Subjects: {{ connection.other_subjects|join(', ') if connection.other_subjects else
+                                    'N/A' }}
+                                    {% else %}
+                                    Grade: {{ connection.other_grade or 'N/A' }}
+                                    {% endif %}
+                                </p>
+                                <span class="badge badge-success" style="margin-top: 0.5rem; display: inline-block;">
+                                    Connected
+                                </span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn btn-primary btn-sm">💬 Message</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h2>Quick Actions</h2>
+                <div class="action-grid">
+                    {% if user_type == 'student' %}
+                    <a href="{{ url_for('search_tutors') }}" class="action-card">
+                        <div class="action-icon">🔍</div>
+                        <div class="action-title">Find Tutors</div>
+                        <div class="action-description">Browse and connect with expert tutors</div>
+                    </a>
+                    <a href="#" class="action-card">
+                        <div class="action-icon">📅</div>
+                        <div class="action-title">My Sessions</div>
+                        <div class="action-description">View upcoming and past sessions</div>
+                    </a>
+                    <a href="{{ url_for('view_profile') }}" class="action-card">
+                        <div class="action-icon">👤</div>
+                        <div class="action-title">My Profile</div>
+                        <div class="action-description">View and edit your profile</div>
+                    </a>
+                    <a href="#" class="action-card">
+                        <div class="action-icon">💬</div>
+                        <div class="action-title">Messages</div>
+                        <div class="action-description">Chat with your tutors</div>
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('search_students') }}" class="action-card">
+                        <div class="action-icon">🔍</div>
+                        <div class="action-title">Find Students</div>
+                        <div class="action-description">Browse and connect with students</div>
+                    </a>
+                    <a href="#" class="action-card">
+                        <div class="action-icon">📅</div>
+                        <div class="action-title">Schedule</div>
+                        <div class="action-description">Manage your availability</div>
+                    </a>
+                    <a href="{{ url_for('view_profile') }}" class="action-card">
+                        <div class="action-icon">👤</div>
+                        <div class="action-title">My Profile</div>
+                        <div class="action-description">View and edit your profile</div>
+                    </a>
+                    <a href="#" class="action-card">
+                        <div class="action-icon">💬</div>
+                        <div class="action-title">Messages</div>
+                        <div class="action-description">Chat with your students</div>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function respondToRequest(matchId, action) {
+            if (!confirm(`Are you sure you want to ${action} this request?`)) return;
+
+            try {
+                const response = await fetch('/api/match/respond', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ match_id: matchId, action: action })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to respond to request');
+            }
+        }
+    </script>
+</body>
+
+</html>

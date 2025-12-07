@@ -1,0 +1,30 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+env/
+
+# Local environment files
+.env
+.env.local
+
+# Note: serviceAccountKey.json is included in deployment
+# For production, use FIREBASE_CREDENTIALS environment variable instead
+
+
+# Development files
+*.bat
+*.md
+
+# IDE files
+.vscode/
+.idea/
+
+# Test images
+*.jpg
+
+# OS files
+.DS_Store
+Thumbs.db

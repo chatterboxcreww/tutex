@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Tutors - TuteX</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .search-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+        }
+
+        /* Filters Sidebar */
+        .filters-sidebar {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .filter-section {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .filter-section:last-child {
+            border-bottom: none;
+        }
+
+        .filter-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--gray-800);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--gray-700);
+            cursor: pointer;
+        }
+
+        /* Search Results Area */
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .search-bar {
+            width: 100%;
+            max-width: 600px;
+            position: relative;
+            flex-grow: 1;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-full);
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px var(--primary-100);
+            outline: none;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+        }
+
+        /* Tutor Cards */
+        .tutor-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .tutor-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid var(--gray-100);
+        }
+
+        .tutor-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .tutor-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary-100);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--primary-600);
+            font-weight: 600;
+        }
+
+        .tutor-info h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+            color: var(--gray-900);
+        }
+
+        .tutor-headline {
+            color: var(--primary-600);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .tutor-meta {
+            display: flex;
+            gap: 1rem;
+            color: var(--gray-600);
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .tutor-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .tutor-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: var(--gray-100);
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-full);
+            font-size: 0.8rem;
+            color: var(--gray-700);
+        }
+
+        .tutor-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5rem;
+            min-width: 150px;
+        }
+
+        .match-score {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-full);
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .hourly-rate {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .hourly-rate span {
+            font-size: 0.875rem;
+            font-weight: 400;
+            color: var(--gray-500);
+        }
+
+        /* Mobile Filter Toggle */
+        .mobile-filter-toggle {
+            display: none;
+            width: 100%;
+            padding: 0.75rem;
+            background: white;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .search-container {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+
+            .filters-sidebar {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 1000;
+                border-radius: 0;
+                overflow-y: auto;
+            }
+
+            .filters-sidebar.active {
+                display: block;
+            }
+
+            .mobile-filter-toggle {
+                display: block;
+            }
+
+            .tutor-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .tutor-avatar {
+                margin: 0 auto;
+            }
+
+            .tutor-meta {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .tutor-tags {
+                justify-content: center;
+            }
+
+            .tutor-actions {
+                align-items: center;
+                margin-top: 1rem;
+                width: 100%;
+            }
+
+            .tutor-actions button {
+                width: 100%;
+            }
+
+            .close-filters {
+                display: block;
+                position: absolute;
+                top: 1rem;
+                right: 1rem;
+                background: none;
+                border: none;
+                font-size: 1.5rem;
+                cursor: pointer;
+            }
+        }
+
+        .close-filters {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">TuteX</div>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Dashboard</a>
+                <div class="user-menu">
+                    <div class="avatar-sm">{{ user_initials }}</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="search-container">
+        <button class="mobile-filter-toggle" onclick="toggleFilters()">
+            🔍 Filters & Sort
+        </button>
+
+        <!-- Sidebar Filters -->
+        <aside class="filters-sidebar" id="filtersSidebar">
+            <button class="close-filters" onclick="toggleFilters()">×</button>
+            <form action="{{ url_for('search_tutors') }}" method="GET" id="filterForm">
+                <!-- Hidden input to store search query -->
+                <input type="hidden" name="q" id="hiddenSearchQuery" value="{{ search_query }}">
+
+                <div class="filter-section">
+                    <div class="filter-title">Subjects</div>
+                    <div class="filter-group">
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="subject" value="Mathematics" {% if 'Mathematics' in
+                                request.args.getlist('subject') %}checked{% endif %}> Mathematics
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="subject" value="Physics" {% if 'Physics' in
+                                request.args.getlist('subject') %}checked{% endif %}> Physics
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="subject" value="Chemistry" {% if 'Chemistry' in
+                                request.args.getlist('subject') %}checked{% endif %}> Chemistry
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="subject" value="English" {% if 'English' in
+                                request.args.getlist('subject') %}checked{% endif %}> English
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <div class="filter-title">Mode</div>
+                    <div class="filter-group">
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="mode" value="Online" {% if 'Online' in
+                                request.args.getlist('mode') %}checked{% endif %}> Online
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" name="mode" value="Offline" {% if 'Offline' in
+                                request.args.getlist('mode') %}checked{% endif %}> Offline
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%">Apply Filters</button>
+            </form>
+        </aside>
+
+        <!-- Main Content -->
+        <main>
+            <div class="results-header">
+                <div class="search-bar">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="mainSearchInput" class="search-input"
+                        placeholder="Search by subject, skill, or tutor name..." value="{{ search_query }}">
+                </div>
+                <div class="sort-dropdown">
+                    <select class="form-select" style="width: auto;">
+                        <option>Sort by: Best Match</option>
+                        <option>Price: Low to High</option>
+                        <option>Price: High to Low</option>
+                        <option>Experience</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="tutor-grid">
+                {% if tutors %}
+                {% for tutor in tutors %}
+                <div class="tutor-card" data-tutor-id="{{ tutor.id }}">
+                    <div class="tutor-avatar">{{ tutor.fullName[0] }}</div>
+                    <div class="tutor-info">
+                        <h3>{{ tutor.fullName }}</h3>
+                        <div class="tutor-headline">{{ tutor.headline }}</div>
+                        <div class="tutor-meta">
+                            <span>📍 {{ tutor.city }} ({{ tutor.preferredMode }})</span>
+                            <span>🎓 {{ tutor.qualification }}</span>
+                            <span>⭐ New</span>
+                        </div>
+                        <div class="tutor-tags">
+                            {% for subject in tutor.subjects %}
+                            <span class="tag">{{ subject }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="tutor-actions">
+                        <div class="match-score">{{ tutor.match_score }}% Match</div>
+                        <div class="hourly-rate">₹{{ tutor.hourlyRate }}<span>/hr</span></div>
+                        <button class="btn btn-primary btn-sm"
+                            onclick="sendRequest('{{ tutor.id }}', '{{ tutor.fullName }}')">
+                            🤝 Send Request
+                        </button>
+                        <a href="{{ url_for('view_tutor_profile', tutor_id=tutor.id) }}"
+                            class="btn btn-secondary btn-sm">View Profile</a>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+                    <h3>No tutors found matching your criteria.</h3>
+                    <p>Try adjusting your filters or search query.</p>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Mobile Filter Toggle
+        function toggleFilters() {
+            const sidebar = document.getElementById('filtersSidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        // Search Logic
+        const mainSearchInput = document.getElementById('mainSearchInput');
+        const hiddenSearchQuery = document.getElementById('hiddenSearchQuery');
+        const filterForm = document.getElementById('filterForm');
+
+        // Update hidden input when typing
+        mainSearchInput.addEventListener('input', function () {
+            hiddenSearchQuery.value = this.value;
+        });
+
+        // Submit form on Enter key in search bar
+        mainSearchInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                hiddenSearchQuery.value = this.value;
+                filterForm.submit();
+            }
+        });
+
+        // Send Match Request
+        async function sendRequest(tutorId, tutorName) {
+            if (!confirm(`Send a connection request to ${tutorName}?`)) return;
+
+            try {
+                const response = await fetch('/api/match/request', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target_id: tutorId, target_type: 'tutor' })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    alert(`Request sent to ${tutorName}! They will review your request.`);
+                    // Optionally disable the button
+                    event.target.disabled = true;
+                    event.target.textContent = '✓ Request Sent';
+                    event.target.classList.remove('btn-primary');
+                    event.target.classList.add('btn-secondary');
+                } else {
+                    alert('Error: ' + (result.error || 'Could not send request'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to send request. Please try again.');
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - TuteX</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: var(--gray-50);
+        }
+
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .admin-header h1 {
+            font-size: 2.5rem;
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card-admin {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card-admin::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .stat-card-admin.students::before {
+            background: #3b82f6;
+        }
+
+        .stat-card-admin.tutors::before {
+            background: #8b5cf6;
+        }
+
+        .stat-card-admin.pending::before {
+            background: #f59e0b;
+        }
+
+        .stat-card-admin.active::before {
+            background: #10b981;
+        }
+
+        .stat-card-admin h3 {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-card-admin .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+        }
+
+        .tab:hover {
+            color: var(--primary-600);
+        }
+
+        .tab.active {
+            color: var(--primary-600);
+            border-bottom-color: var(--primary-600);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .users-table-container {
+            background: white;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .table-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .search-box {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            width: 300px;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .users-table thead {
+            background: var(--gray-50);
+        }
+
+        .users-table th,
+        .users-table td {
+            padding: 1.25rem 2rem;
+            text-align: left;
+        }
+
+        .users-table th {
+            font-weight: 600;
+            color: var(--gray-700);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+        }
+
+        .users-table tbody tr {
+            border-bottom: 1px solid var(--gray-100);
+            transition: background 0.2s;
+        }
+
+        .users-table tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-500), var(--secondary-600));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .user-email {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        .action-buttons-row {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-xs {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .empty-state {
+            padding: 4rem 2rem;
+            text-align: center;
+            color: var(--gray-500);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .match-card {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .match-info {
+            flex: 1;
+        }
+
+        .match-participants {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .participant {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .create-match-form {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--radius-xl);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--gray-700);
+        }
+
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">TuteX Admin</div>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <span style="font-weight: 500;">👨‍💼 Administrator</span>
+                <a href="{{ url_for('admin_logout') }}" class="btn btn-secondary btn-sm">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <div class="admin-header">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p style="color: var(--gray-600); font-size: 1.125rem;">Manage users and monitor platform activity</p>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-overview">
+            <div class="stat-card-admin students">
+                <h3>Total Students</h3>
+                <div class="value">{{ students|length }}</div>
+            </div>
+            <div class="stat-card-admin tutors">
+                <h3>Total Tutors</h3>
+                <div class="value">{{ tutors|length }}</div>
+            </div>
+            <div class="stat-card-admin pending">
+                <h3>Pending Profiles</h3>
+                <div class="value">
+                    {{ (students + tutors)|selectattr('profile_status', 'equalto', 'under_revision')|list|length }}
+                </div>
+            </div>
+            <div class="stat-card-admin active">
+                <h3>Active Matches</h3>
+                <div class="value">{{ matches|selectattr('status', 'equalto', 'active')|list|length }}</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('students')">Students</button>
+            <button class="tab" onclick="switchTab('tutors')">Tutors</button>
+            <button class="tab" onclick="switchTab('matches')">Matches</button>
+        </div>
+
+        <!-- Students Tab -->
+        <div id="students-tab" class="tab-content active">
+            <div class="users-table-container">
+                <div class="table-header">
+                    <h2>Students</h2>
+                    <input type="text" class="search-box" placeholder="Search students..." id="student-search"
+                        onkeyup="filterTable('student-search', 'students-table')">
+                </div>
+                {% if students %}
+                <table class="users-table" id="students-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Grade</th>
+                            <th>Subjects</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>
+                                <div class="user-info">
+                                    <div class="user-avatar-small">{{ student.name[0].upper() if student.name else 'S'
+                                        }}</div>
+                                    <div class="user-details">
+                                        <div class="user-name">{{ student.name or 'N/A' }}</div>
+                                        <div class="user-email">{{ student.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ student.grade or 'N/A' }}</td>
+                            <td>{{ student.subjects|join(', ') if student.subjects else 'N/A' }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if student.profile_status == 'active' %}badge-success
+                                    {% elif student.profile_status == 'under_revision' %}badge-warning
+                                    {% else %}badge-secondary{% endif %}">
+                                    {{ student.profile_status|replace('_', ' ')|title if student.profile_status else
+                                    'Incomplete' }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-buttons-row">
+                                    <a href="{{ url_for('admin_view_profile', user_type='student', user_id=student.id) }}"
+                                        class="btn btn-primary btn-xs">View</a>
+                                    {% if student.profile_status == 'under_revision' %}
+                                    <button onclick="updateStatus('{{ student.id }}', 'student', 'active')"
+                                        class="btn btn-success btn-xs">Approve</button>
+                                    {% elif student.profile_status == 'active' %}
+                                    <button onclick="updateStatus('{{ student.id }}', 'student', 'under_revision')"
+                                        class="btn btn-secondary btn-xs">Deactivate</button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">👨‍🎓</div>
+                    <h3>No Students Yet</h3>
+                    <p>Students will appear here once they sign up.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Tutors Tab -->
+        <div id="tutors-tab" class="tab-content">
+            <div class="users-table-container">
+                <div class="table-header">
+                    <h2>Tutors</h2>
+                    <input type="text" class="search-box" placeholder="Search tutors..." id="tutor-search"
+                        onkeyup="filterTable('tutor-search', 'tutors-table')">
+                </div>
+                {% if tutors %}
+                <table class="users-table" id="tutors-table">
+                    <thead>
+                        <tr>
+                            <th>Tutor</th>
+                            <th>Expertise</th>
+                            <th>Experience</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tutor in tutors %}
+                        <tr>
+                            <td>
+                                <div class="user-info">
+                                    <div class="user-avatar-small">{{ tutor.name[0].upper() if tutor.name else 'T' }}
+                                    </div>
+                                    <div class="user-details">
+                                        <div class="user-name">{{ tutor.name or 'N/A' }}</div>
+                                        <div class="user-email">{{ tutor.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ tutor.expertise|join(', ') if tutor.expertise else 'N/A' }}</td>
+                            <td>{{ tutor.yearsOfExperience or 'N/A' }} years</td>
+                            <td>
+                                <span class="badge 
+                                    {% if tutor.profile_status == 'active' %}badge-success
+                                    {% elif tutor.profile_status == 'under_revision' %}badge-warning
+                                    {% else %}badge-secondary{% endif %}">
+                                    {{ tutor.profile_status|replace('_', ' ')|title if tutor.profile_status else
+                                    'Incomplete' }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-buttons-row">
+                                    <a href="{{ url_for('admin_view_profile', user_type='tutor', user_id=tutor.id) }}"
+                                        class="btn btn-primary btn-xs">View</a>
+                                    {% if tutor.profile_status == 'under_revision' %}
+                                    <button onclick="updateStatus('{{ tutor.id }}', 'tutor', 'active')"
+                                        class="btn btn-success btn-xs">Approve</button>
+                                    {% elif tutor.profile_status == 'active' %}
+                                    <button onclick="updateStatus('{{ tutor.id }}', 'tutor', 'under_revision')"
+                                        class="btn btn-secondary btn-xs">Deactivate</button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">👨‍🏫</div>
+                    <h3>No Tutors Yet</h3>
+                    <p>Tutors will appear here once they sign up.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Matches Tab -->
+        <div id="matches-tab" class="tab-content">
+            <div class="users-table-container">
+                <div class="table-header">
+                    <h2>Matches</h2>
+                </div>
+                {% if matches %}
+                <div style="padding: 2rem;">
+                    {% for match in matches %}
+                    <div class="match-card">
+                        <div class="match-info">
+                            <div class="match-participants">
+                                <div class="participant">
+                                    <strong>👨‍🎓 Student:</strong> {{ match.student_name }}
+                                </div>
+                                <div class="participant">
+                                    <strong>👨‍🏫 Tutor:</strong> {{ match.tutor_name }}
+                                </div>
+                            </div>
+                            <span class="badge 
+                                {% if match.status == 'active' %}badge-success
+                                {% elif match.status == 'pending_tutor' %}badge-warning
+                                {% elif match.status == 'tutor_accepted' %}badge-info
+                                {% else %}badge-secondary{% endif %}">
+                                {{ match.status|replace('_', ' ')|title }}
+                            </span>
+                        </div>
+                        <div class="action-buttons-row">
+                            {% if match.status == 'tutor_accepted' %}
+                            <button onclick="finalizeMatch('{{ match.id }}', 'activate')"
+                                class="btn btn-success btn-xs">Activate</button>
+                            <button onclick="finalizeMatch('{{ match.id }}', 'cancel')"
+                                class="btn btn-secondary btn-xs">Cancel</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">🤝</div>
+                    <h3>No Matches Yet</h3>
+                    <p>Matches between students and tutors will appear here.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function filterTable(searchId, tableId) {
+            const input = document.getElementById(searchId);
+            const filter = input.value.toUpperCase();
+            const table = document.getElementById(tableId);
+            const tr = table.getElementsByTagName('tr');
+
+            for (let i = 1; i < tr.length; i++) {
+                const td = tr[i].getElementsByTagName('td');
+                let found = false;
+                for (let j = 0; j < td.length; j++) {
+                    if (td[j]) {
+                        const txtValue = td[j].textContent || td[j].innerText;
+                        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+                tr[i].style.display = found ? '' : 'none';
+            }
+        }
+
+        async function updateStatus(userId, userType, newStatus) {
+            if (!confirm(`Are you sure you want to ${newStatus === 'active' ? 'approve' : 'deactivate'} this ${userType}?`)) return;
+            try {
+                const response = await fetch(`/api/admin/user/${userId}/status`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus, user_type: userType })
+                });
+                const result = await response.json();
+                if (result.success) location.reload();
+                else alert('Error: ' + result.error);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to update status');
+            }
+        }
+
+        async function finalizeMatch(matchId, action) {
+            if (!confirm(`Are you sure you want to ${action} this match?`)) return;
+            try {
+                const response = await fetch('/api/admin/match/finalize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ match_id: matchId, action: action })
+                });
+                const result = await response.json();
+                if (result.success) location.reload();
+                else alert('Error: ' + result.error);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to finalize match');
+            }
+        }
+    </script>
+</body>
+
+</html>

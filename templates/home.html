@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TuteX - Connect. Learn. Excel.</title>
+    <meta name="description"
+        content="TuteX is a premium tutor-student platform connecting learners with expert tutors for personalized education.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="home-wrapper">
+        <div class="hero-section">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <svg width="60" height="60" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M30 5L50 15V35L30 45L10 35V15L30 5Z" fill="url(#gradient1)" stroke="white"
+                            stroke-width="2" />
+                        <circle cx="30" cy="25" r="8" fill="white" />
+                        <defs>
+                            <linearGradient id="gradient1" x1="10" y1="5" x2="50" y2="45"
+                                gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#fff" />
+                                <stop offset="1" stop-color="#f0f0f0" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <h1 class="logo-text">TuteX</h1>
+            </div>
+
+            <p class="tagline">Connect. Learn. Excel.</p>
+            <p class="subtitle">Your journey to knowledge starts here</p>
+
+            <div class="button-container">
+                <a href="{{ url_for('login', user_type='student') }}" class="role-button student-button">
+                    <div class="button-icon">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 4L4 10L16 16L28 10L16 4Z" fill="currentColor" />
+                            <path d="M4 16L16 22L28 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                            <path d="M4 22L16 28L28 22" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <div class="button-content">
+                        <h3>I'm a Student</h3>
+                        <p>Find expert tutors and accelerate your learning journey</p>
+                    </div>
+                    <div class="button-arrow">→</div>
+                </a>
+
+                <a href="{{ url_for('login', user_type='tutor') }}" class="role-button tutor-button">
+                    <div class="button-icon">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="16" cy="10" r="6" fill="currentColor" />
+                            <path d="M6 26C6 21 10 18 16 18C22 18 26 21 26 26" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" />
+                            <path d="M24 12L28 8M28 8L24 4M28 8H20" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <div class="button-content">
+                        <h3>I'm a Tutor</h3>
+                        <p>Share your knowledge and inspire the next generation</p>
+                    </div>
+                    <div class="button-arrow">→</div>
+                </a>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h4>Personalized Learning</h4>
+                <p>Tailored sessions designed to match your unique goals and learning style</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h4>Instant Connect</h4>
+                <p>Quick and seamless matching with qualified tutors in your subject area</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🌟</div>
+                <h4>Quality Assured</h4>
+                <p>All tutors are verified and reviewed to ensure the best learning experience</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="background-animation">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+</body>
+
+</html>
